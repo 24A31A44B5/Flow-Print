@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlowPrint - Pragati Engineering College</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav class="navbar no-print">
+        <div class="nav-container">
+            <div class="brand"><i class="fa-solid fa-graduation-cap text-indigo-600 mr-1"></i> Pragati Engineering College</div>
+            <div class="batch-tag">Batch 2026</div>
+        </div>
+    </nav>
+
+    <div class="main-wrapper no-print">
+        
+        <!-- 1. HOME SCREEN (Expanded Premium Dashboard) -->
+        <div id="homeScreen" class="card fade-in" style="max-width: 900px;">
+            
+            <!-- Welcome Banner -->
+            <div class="bg-indigo-50 rounded-xl p-8 mb-8 flex items-center justify-between border border-indigo-100">
+                <div class="text-left">
+                    <h1 class="text-3xl font-extrabold text-slate-800 mb-2">Welcome to Flowprint</h1>
+                    <p class="text-slate-500 text-sm max-w-md">
+                        The universal batch-printing and document generation engine. Select an option below to start mapping data to your templates.
+                    </p>
+                </div>
+                <!-- Decorative icon to balance the right side -->
+                <div class="hidden md:block">
+                    <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-sm border border-indigo-100 text-indigo-500 text-3xl">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="text-lg font-bold text-slate-700 mb-4 text-left px-2"><i class="fa-solid fa-bolt text-amber-400 mr-2"></i> Quick Actions</h2>
+            
+            <div class="menu-grid">
+                <div class="option-card" onclick="startNewTemplate()">
+                    <div class="icon-circle"><i class="fa-solid fa-plus"></i></div>
+                    <h3 class="font-bold">Create Template</h3>
+                    <p class="text-sm text-slate-500">Build a sequential layout</p>
+                </div>
+                <div class="option-card" onclick="renderSavedTemplates()">
+                    <div class="icon-circle"><i class="fa-solid fa-folder-open"></i></div>
+                    <h3 class="font-bold">Saved Templates</h3>
+                    <p class="text-sm text-slate-500">Use or edit existing ones</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. WIZARD STEP 1: NAME -->
+        <div id="wizardStep1" class="card hidden">
+            <button onclick="showSection('homeScreen')" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back</button>
+            <h2 class="text-xl font-bold mb-6 text-slate-800">
+                <i class="fa-solid fa-file-signature text-indigo-500 mr-2"></i> Template Name
+            </h2>
+            <input type="text" id="tempNameInput" placeholder="e.g., Out Pass, Hall Ticket" class="standard-input">
+            <button onclick="goToStep2()" class="btn-primary full-width">Next: Configure Fields <i class="fa-solid fa-arrow-right ml-2"></i></button>
+        </div>
+
+        <!-- 2. WIZARD STEP 2: SEQUENTIAL FIELDS -->
+        <div id="wizardStep2" class="card hidden">
+            <button onclick="showSection('wizardStep1')" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back</button>
+            <h2 class="text-xl font-bold mb-2 text-slate-800">
+                <i class="fa-solid fa-list-ol text-indigo-500 mr-2"></i> Configure Fields
+            </h2>
+            <p class="text-sm text-slate-500 mb-6">Add and arrange the details for this template.</p>
+            
+            <div id="sequentialFieldsContainer"></div>
+
+            <button onclick="addSequentialField()" class="btn-dashed w-full mt-4"><i class="fa-solid fa-plus mr-1"></i> Add Field</button>
+            <button onclick="goToStep3()" class="btn-primary full-width mt-6">Next: Review & Arrange <i class="fa-solid fa-arrow-right ml-2"></i></button>
+        </div>
+
+        <!-- 2. WIZARD STEP 3: SORTING -->
+        <div id="wizardStep3" class="card hidden">
+            <h2 class="text-xl font-bold mb-6 text-center text-slate-800">
+                <i class="fa-solid fa-layer-group text-indigo-500 mr-2"></i> Review & Arrange
+            </h2>
+            <div id="sortableList" class="mb-6"></div>
+            <button onclick="saveTemplate()" class="btn-success full-width"><i class="fa-solid fa-floppy-disk mr-2"></i> Save Template</button>
+        </div>
+
+        <!-- 3. SAVED LIST -->
+        <div id="savedTemplatesList" class="card hidden">
+            <button onclick="showSection('homeScreen')" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back</button>
+            <h2 class="text-xl font-bold mb-6 text-slate-800">
+                <i class="fa-solid fa-folder-open text-indigo-500 mr-2"></i> Saved Templates
+            </h2>
+            <div id="templatesGrid" class="menu-grid"></div>
+        </div>
+
+        <!-- 4. USE MODE -->
+        <div id="useModeScreen" class="card hidden">
+            <button onclick="renderSavedTemplates()" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back</button>
+            <h2 id="activeTempTitle" class="text-center font-bold text-xl mb-8 text-indigo-600 uppercase tracking-wide"></h2>
+            <div class="menu-grid">
+                <div class="option-card" onclick="openDatabaseSearch()">
+                    <div class="icon-circle"><i class="fa-solid fa-database"></i></div>
+                    <h3 class="font-bold text-slate-800">Fetch from Database</h3>
+                    <p class="text-xs text-slate-500 mt-1">Via Roll No or Excel</p>
+                </div>
+                <div class="option-card" onclick="openManualEntry()">
+                    <div class="icon-circle"><i class="fa-solid fa-keyboard"></i></div>
+                    <h3 class="font-bold text-slate-800">Enter Manually</h3>
+                    <p class="text-xs text-slate-500 mt-1">Type details directly</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. DB SEARCH (SINGLE & MULTIPLE) -->
+        <div id="dbSearchSection" class="card hidden">
+            <button onclick="showSection('useModeScreen')" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back</button>
+            <h2 class="text-xl font-bold mb-6 text-slate-800">
+                <i class="fa-solid fa-database text-indigo-500 mr-2"></i> Generate from Database
+            </h2>
+            
+            <p class="text-sm font-semibold mb-2 text-center text-slate-700">Single Record (Roll Number)</p>
+            <input type="text" id="singleRollInput" placeholder="Enter Roll Number" class="standard-input uppercase text-center tracking-widest font-bold">
+            <button onclick="generateFromDB()" class="btn-primary full-width mb-6"><i class="fa-solid fa-bolt mr-2"></i> Generate</button>
+
+            <div class="relative flex items-center mb-6">
+                <div class="flex-grow border-t border-slate-200"></div>
+                <span class="flex-shrink mx-4 text-slate-400 text-xs font-bold uppercase tracking-widest">OR</span>
+                <div class="flex-grow border-t border-slate-200"></div>
+            </div>
+
+            <div class="p-5 border-2 border-dashed border-slate-200 rounded-xl text-center bg-slate-50">
+                <p class="text-sm font-semibold mb-3 text-slate-700">Bulk Records (Excel)</p>
+                <input type="file" id="excelUpload" accept=".xlsx, .xls" class="hidden" onchange="handleExcelUpload(event)">
+                <button onclick="document.getElementById('excelUpload').click()" class="btn-dashed w-full bg-white hover:border-indigo-400 hover:text-indigo-600 transition-colors">
+                    <i class="fa-solid fa-file-excel mr-2 text-green-600"></i> Upload & Generate
+                </button>
+                <p class="text-[10px] text-slate-400 mt-3 font-medium">Column header must exactly match "Roll Number"</p>
+            </div>
+        </div>
+
+        <!-- MISSING DATA INTERCEPT SCREEN -->
+        <div id="missingDataSection" class="card hidden border-t-4 border-amber-500">
+            <button onclick="cancelMissingData()" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back</button>
+            <h2 class="text-xl font-bold mb-2 text-slate-800"><i class="fa-solid fa-triangle-exclamation text-amber-500 mr-2"></i>Missing Information</h2>
+            <p id="missingDataMessage" class="text-sm text-slate-600 mb-6"></p>
+            
+            <div id="missingDataForm" class="grid grid-cols-1 gap-4 mb-6"></div>
+            
+            <button onclick="submitMissingData()" class="btn-primary full-width bg-amber-500 hover:bg-amber-600 text-white border-none">
+                <i class="fa-solid fa-check mr-2"></i> Continue Generation
+            </button>
+        </div>
+
+        <!-- 6a. MANUAL ENTRY SETUP (NEW) -->
+        <div id="manualEntrySetupSection" class="card hidden">
+            <button onclick="showSection('useModeScreen')" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back</button>
+            <h2 class="text-xl font-bold mb-6 text-slate-800">
+                <i class="fa-solid fa-users text-indigo-500 mr-2"></i> Manual Entry Setup
+            </h2>
+            <label class="block text-sm font-semibold text-slate-700 mb-3 text-center">How many members of data do you want to enter?</label>
+            <input type="number" id="memberCountInput" min="1" max="50" value="1" class="standard-input text-center font-bold text-xl mb-4">
+            <button onclick="renderManualForms()" class="btn-primary full-width">Continue <i class="fa-solid fa-arrow-right ml-2"></i></button>
+        </div>
+
+        <!-- 6b. MANUAL ENTRY FORM (UPDATED) -->
+        <div id="manualEntrySection" class="card hidden" style="max-width: 800px;">
+            <button onclick="showSection('manualEntrySetupSection')" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back</button>
+            <h2 class="text-xl font-bold mb-6 text-slate-800">
+                <i class="fa-solid fa-keyboard text-indigo-500 mr-2"></i> Enter Details
+            </h2>
+            <!-- Forms will be generated inside this container -->
+            <div id="manualFormFields" class="flex flex-col gap-6"></div>
+            
+            <button onclick="generateFromManual()" class="btn-primary full-width mt-8"><i class="fa-solid fa-wand-magic-sparkles mr-2"></i> Generate All Slips</button>
+        </div>
+
+        <button id="printBtn" class="print-fab hidden" onclick="openPrintModal()"><i class="fa-solid fa-print mr-2"></i> Print Document</button>
+
+        <!-- PRINT MODAL -->
+        <div id="printModal" class="fixed inset-0 bg-slate-900/50 hidden flex justify-center items-center z-50">
+            <div class="bg-white p-6 rounded-2xl w-96 shadow-2xl fade-in">
+                <h2 class="text-xl font-bold mb-4 text-slate-800"><i class="fa-solid fa-print text-indigo-500 mr-2"></i>Print Configuration</h2>
+                <p class="text-sm text-slate-500 mb-6">Select the N-Up imposition layout for the output document.</p>
+                
+                <div class="flex flex-col gap-3 mb-6">
+                    <button onclick="executePrint('layout-2up')" class="border-2 border-slate-200 p-4 rounded-xl hover:border-indigo-500 hover:text-indigo-600 font-semibold transition-colors text-left flex justify-between items-center group">
+                        <span><i class="fa-solid fa-border-all mr-2 text-slate-400 group-hover:text-indigo-500"></i> 2-Up (A5)</span> <span class="text-xs text-slate-400 group-hover:text-indigo-400">2 per sheet</span>
+                    </button>
+                    <button onclick="executePrint('layout-4up')" class="border-2 border-slate-200 p-4 rounded-xl hover:border-indigo-500 hover:text-indigo-600 font-semibold transition-colors text-left flex justify-between items-center group">
+                        <span><i class="fa-solid fa-table-cells-large mr-2 text-slate-400 group-hover:text-indigo-500"></i> 4-Up (A6)</span> <span class="text-xs text-slate-400 group-hover:text-indigo-400">4 per sheet</span>
+                    </button>
+                    <button onclick="executePrint('layout-6up')" class="border-2 border-slate-200 p-4 rounded-xl hover:border-indigo-500 hover:text-indigo-600 font-semibold transition-colors text-left flex justify-between items-center group">
+                        <span><i class="fa-solid fa-table-cells mr-2 text-slate-400 group-hover:text-indigo-500"></i> 6-Up Matrix</span> <span class="text-xs text-slate-400 group-hover:text-indigo-400">6 per sheet</span>
+                    </button>
+                    <button onclick="executePrint('layout-8up')" class="border-2 border-slate-200 p-4 rounded-xl hover:border-indigo-500 hover:text-indigo-600 font-semibold transition-colors text-left flex justify-between items-center group">
+                        <span><i class="fa-solid fa-grip mr-2 text-slate-400 group-hover:text-indigo-500"></i> 8-Up Badge</span> <span class="text-xs text-slate-400 group-hover:text-indigo-400">8 per sheet</span>
+                    </button>
+                </div>
+                
+                <button onclick="closePrintModal()" class="w-full text-slate-500 hover:text-red-500 font-bold py-2 transition-colors">Abort</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- OUTSIDE THE NO-PRINT WRAPPER -->
+    <div id="slipsContainer" class="slips-display"></div>
+
+    <!-- UPGRADED FOOTER -->
+    <footer class="no-print fixed bottom-0 left-0 w-full bg-white border-t border-slate-200 px-6 py-4 flex justify-between items-center text-xs text-slate-500 z-30 shadow-[0_-2px_10px_rgba(0,0,0,0.02)]">
+        <div class="font-medium hidden sm:block">
+            <i class="fa-solid fa-shield-halved text-indigo-400 mr-1"></i> Client-Side Processing Active
+        </div>
+        <div class="text-center sm:text-left w-full sm:w-auto">
+            Designed by <strong class="text-slate-700">Team 404 Innovations</strong> | Data Science Dept
+        </div>
+        <div class="hidden md:block">
+            Version 1.0.0
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
