@@ -87,4 +87,4 @@ flowprint/
 Designed by **Team 404 Innovations** | CSE Data Science, Pragati Engineering College
 * **Team Leader:** M. Varun Eswar
 * **Team Members:** Vijay Kumar, Prasad
-* **Mentor:** Mr. M V Rajesh
+* **Mentor:** Mr. M V Rajesh sir
